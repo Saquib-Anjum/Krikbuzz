@@ -1,0 +1,42 @@
+name: krikbuzz
+x-app: &app
+  build: .
+  image: krikbuzz-live:local
+  restart: unless-stopped
+  env_file: .env
+  environment:
+    HOST: "0.0.0.0"
+    PORT: "3000"
+    DB_PATH: /app/data/live.sqlite
+    REDIS_URL: redis://redis:6379
+    TRUST_PROXY: "1"
+    NODE_ENV: production
+  volumes:
+    - match-data:/app/data
+  healthcheck:
+    test: ["CMD","node","-e","fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+    interval: 15s
+    timeout: 5s
+    retries: 4
+    start_period: 10s
+  depends_on:
+    redis:
+      condition: service_healthy
+services:
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server","--save","","--appendonly","no"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD","redis-cli","ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+  app1:
+    <<: *app
+    ports: ["127.0.0.1:3201:3000"]
+  app2:
+    <<: *app
+    ports: ["127.0.0.1:3202:3000"]
+volumes:
+  match-data:

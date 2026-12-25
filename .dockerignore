@@ -1,0 +1,12 @@
+*
+!server/
+!server/**
+!shared/
+!shared/**
+!client/
+!client/**
+!public/
+!public/**
+!index.html
+!package*.json
+!vite.config.js

@@ -1,0 +1,26 @@
+name: Verify match centre
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - name: Run two hubs with Redis and test the public contract locally
+        run: |
+          cp .env.example .env
+          docker compose up -d --build --wait
+          npm run load -- http://127.0.0.1:3201,http://127.0.0.1:3202 50 5
+      - if: always()
+        run: docker compose down

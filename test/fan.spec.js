@@ -1,10 +1,10 @@
-import {test,expect} from '@playwright/test'
+import { test, expect } from '@playwright/test'
 
-test('fan journey on a phone, cached offline scorecard, online replay',async({page,context})=>{
-  const errors=[]
-  page.on('pageerror',e=>errors.push(e.message))
-  await page.setViewportSize({width:390,height:844})
-  const button=name=>page.getByRole('button',{name,exact:true})
+test('fan journey on a phone, cached offline scorecard, online replay', async ({ page, context }) => {
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.setViewportSize({ width: 390, height: 844 })
+  const button = (name) => page.getByRole('button', { name, exact: true })
   await page.goto('/')
   await expect(page.locator('.status')).toHaveText('Live')
   await button('Ask').click()
@@ -12,7 +12,7 @@ test('fan journey on a phone, cached offline scorecard, online replay',async({pa
   await expect(page.locator('.result')).toContainText('runs')
   await button('Log in').click()
   await button('New here? Create account').click()
-  await page.getByLabel('Name',{exact:true}).fill('Test Fan')
+  await page.getByLabel('Name', { exact: true }).fill('Test Fan')
   await page.getByLabel('Email').fill('example@example.org')
   await page.getByLabel('Password').fill('TemporaryPass123')
   await button('Create account').click()
@@ -22,7 +22,7 @@ test('fan journey on a phone, cached offline scorecard, online replay',async({pa
   await expect(page.locator('.predict')).toContainText('Pick locked')
   await expect(button('11+')).toBeDisabled()
   await button('Chat').click()
-  const dialog=page.getByRole('dialog')
+  const dialog = page.getByRole('dialog')
   await dialog.getByLabel('Fan chat message').fill('Great game!')
   await dialog.getByLabel('Send message').click()
   await expect(dialog.getByRole('log')).toContainText('Great game!')
@@ -32,24 +32,23 @@ test('fan journey on a phone, cached offline scorecard, online replay',async({pa
   await page.keyboard.press('Escape')
   await button('Match').click()
   await button('Scorecard').click()
-  await expect(page.getByText('Batting',{exact:true}).first()).toBeVisible()
-  await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))
-  const seq=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('score-v1')).state.seq)
-  const last=await seq()
+  await expect(page.getByText('Batting', { exact: true }).first()).toBeVisible()
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true))
+  const seq = () => page.evaluate(() => JSON.parse(localStorage.getItem('score-v1')).state.seq)
+  const last = await seq()
   await context.setOffline(true)
   await page.reload()
   await button('Scorecard').click()
-  await expect(page.getByText('Batting',{exact:true}).first()).toBeVisible()
+  await expect(page.getByText('Batting', { exact: true }).first()).toBeVisible()
   await page.waitForTimeout(3200)
   await context.setOffline(false)
-  await expect(page.locator('.status')).toHaveText('Live',{timeout:15000})
-  await expect.poll(seq).toBeGreaterThan(last+1)
+  await expect(page.locator('.status')).toHaveText('Live', { timeout: 15000 })
+  await expect.poll(seq).toBeGreaterThan(last + 1)
   await button('Insights').click()
   await expect(page.locator('.insights')).toContainText('momentum')
-  for(const width of [320,360,390,768,915,1366]){
-    await page.setViewportSize({width,height:820})
-    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+  for (const width of [320, 360, 390, 768, 915, 1366]) {
+    await page.setViewportSize({ width, height: 820 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
   }
   expect(errors).toEqual([])
 })
-

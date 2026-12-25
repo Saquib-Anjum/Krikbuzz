@@ -9,7 +9,9 @@
     "test": "node --test test/*.test.js",
     "load": "node test/load.js",
     "vapid": "node server/vapid.js",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "ai:check": "node --env-file-if-exists=.env server/check-ai.js",
+    "practice": "npm run build && node server/practice.js"
   },
   "type": "module",
   "dependencies": {
