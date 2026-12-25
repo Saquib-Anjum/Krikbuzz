@@ -12,3 +12,4 @@ coverage/
 *.pem
 test-results/
 playwright-report/
+WALKTHROUGH.md
