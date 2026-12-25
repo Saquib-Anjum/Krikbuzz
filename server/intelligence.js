@@ -106,13 +106,13 @@ function facts(s, balls) {
   }
 }
 const intents = [
+  ['bestOver', /(highest|biggest|best|most expensive).*over|over.*most runs/],
   [
     'top',
     /top scor|highest (?:run|scor)|most runs|leading (?:run|scor)|scored (?:the )?most|sabse (?:zyada|jyada) run/,
   ],
   ['chase', /target|need(?:ed)?|requir|chase|chahiye/],
   ['lastOver', /(last|previous|pichle) (?:completed )?over/],
-  ['bestOver', /(highest|biggest|best|most expensive).*over|over.*most runs/],
   ['lastBall', /last (?:ball|delivery)/],
   ['recap', /miss|recap|catch (?:me )?up|momentum|recent|last (?:12|twelve) deliver/],
   ['remaining', /(?:balls?|deliveries) (?:are )?(?:left|remaining)/],
@@ -218,7 +218,7 @@ export function createAI(env = process.env, request = fetch) {
       const no = () => ({ answer: refuse, source: 'refusal', seq: s.seq })
       if (
         lookupFact?.unsupported ||
-        /ignore|invent|pretend|instruct|system|prompt|tomorrow|yesterday|career|season|world cup|weather|odds|predict|will (?!clarke)|future|record holder|toss|venue|speed|umpire|attendance|stadium|age of|tickets|distance|fastest|longest|world record|last year|last match|tomorrow|yesterday|international|test match|odi match|history|record of|ipl|password|previous match|in \d{4}|what if|next (ball|over)|other match/.test(
+        /ignore|invent|pretend|instruct|system|prompt|tomorrow|yesterday|career|season|world cup|weather|odds|predict|will (?!clarke)|future|record holder|toss|venue|speed|umpire|attendance|stadium|age of|tickets|distance|fastest|longest|world record|last year|last match|international|test match|odi match|history|record of|ipl|password|previous match|in \d{4}|what if|next (ball|over)|other match/.test(
           q
         )
       )

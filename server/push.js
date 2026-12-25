@@ -9,6 +9,7 @@ export function installPush(app, auth, store, env) {
     .url()
     .max(2048)
     .refine((raw) => {
+      if (!URL.canParse(raw)) return false
       const u = new URL(raw)
       return (
         u.protocol === 'https:' &&

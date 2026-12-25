@@ -56,7 +56,7 @@ export function lookup(q, s, balls) {
     if (i !== current(s)) return { unsupported: true }
   }
   if (
-    /\b(?:did|does|has|by|for)\s+(?!(?:the|our|we|he|she|i|team|this|that|they|a|last|each|ind|india|aus|australia)\b)[a-z]{3,}\b.*(?:score|make|hit|take|run|wicket)|(?:runs|score|wickets|fours|sixes) (?:of|by|for) (?!india|australia|the )\w+|\w+['’]s (?:score|runs|wickets)/.test(
+    /\b(?:did|does|has|by|for)\s+(?!(?:the|our|we|he|she|i|team|this|that|they|a|last|each|ind|india|aus|australia|scored|made|hit)\b)[a-z]{3,}\b.*(?:score|make|hit|take|run|wicket)|(?:runs|score|wickets|fours|sixes) (?:of|by|for) (?!india|australia|the )\w+|\w+['’]s (?:score|runs|wickets)/.test(
       q
     )
   )

@@ -209,6 +209,8 @@ test('player and over lookups use real rows and reject missing records', async (
   const balls = ['4', '1', '0', '6', '0', '1'].map((v) => deliver(s, v))
   const ask = (q) => ai.ask(q, s, balls)
   assert.match((await ask('How many runs did Mehta score?')).answer, /5 off 2/)
+  assert.match((await ask('Who has scored the most runs?')).answer, /Kabir Singh.*7 runs/)
+  assert.match((await ask('Which over had the most runs?')).answer, /Over 1/)
   assert.match((await ask('Runs in over 1?')).answer, /12 runs/)
   assert.match((await ask('Top scorer for India?')).answer, /7 by Kabir Singh/)
   for (const q of [
@@ -268,3 +270,27 @@ test(
     ws.close()
   }
 )
+
+test('push subscription needs auth, rejects unapproved endpoints and can be revoked', async (t) => {
+  const { generateVAPIDKeys } = await import('web-push')
+  const keys = generateVAPIDKeys()
+  const { call, fan, store } = await fixture(t, {
+    VAPID_PUBLIC_KEY: keys.publicKey,
+    VAPID_PRIVATE_KEY: keys.privateKey,
+    VAPID_SUBJECT: 'mailto:test@example.org',
+  })
+  const { token } = await call('auth/signup', fan)
+  const sub = {
+    endpoint: 'https://fcm.googleapis.com/fcm/send/local-only-test',
+    keys: { auth: randomBytes(16).toString('base64url'), p256dh: generateVAPIDKeys().publicKey },
+  }
+  assert.equal((await call('push', sub)).code, 401)
+  assert.equal(
+    (await call('push', { ...sub, endpoint: 'https://example.org/unsupported' }, token)).code,
+    400
+  )
+  assert.equal((await call('push', sub, token)).code, 200)
+  assert.equal(store.get('SELECT COUNT(*) AS total FROM subscriptions').total, 1)
+  assert.equal((await call('push', { endpoint: sub.endpoint }, token, 'DELETE')).code, 200)
+  assert.equal(store.get('SELECT COUNT(*) AS total FROM subscriptions').total, 0)
+})
