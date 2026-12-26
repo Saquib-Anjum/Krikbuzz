@@ -242,6 +242,9 @@ export async function createApp({ env = process.env, auto = true, request = fetc
     res.json({ ball: advance(true) })
   })
   app.use('/api', (req, res) => fail(res, 404, 'Endpoint not found.'))
+  app.get('/match', (req, res) =>
+    res.set('Cache-Control', 'no-cache').sendFile('index.html', { root: 'dist' })
+  )
   app.use(
     express.static('dist', {
       index: 'index.html',

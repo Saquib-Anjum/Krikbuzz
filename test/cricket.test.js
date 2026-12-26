@@ -83,7 +83,7 @@ test('unused prediction voided on all out and rate limit slides', () => {
   db.db.close()
 })
 
-import { forecast } from '../client/forecast.js'
+import { forecast } from '../client/features/insights/forecast.js'
 test('full over estimates are normalized and react to observed boundaries', () => {
   const base = forecast([])
   const runs = forecast(Array(36).fill({ legal: true, runs: 6 }))

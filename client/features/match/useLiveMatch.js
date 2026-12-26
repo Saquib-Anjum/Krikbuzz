@@ -1,38 +1,10 @@
+import { socketEvents } from '../../constants/socketEvents.js'
 import { useEffect, useState } from 'react'
-import { deliver } from '../shared/cricket.js'
-export const room = '/api/matches/demo'
-export const read = (key, store = localStorage) => {
-  try {
-    return JSON.parse(store.getItem(key))
-  } catch {
-    return null
-  }
-}
-export function save(key, value, store = localStorage) {
-  try {
-    store.setItem(key, JSON.stringify(value))
-  } catch {
-    /* storage can be disabled */
-  }
-}
-export async function api(path, body, method = body ? 'POST' : 'GET') {
-  const token = read('session', sessionStorage)?.token
-  const r = await fetch(path, {
-    method,
-    headers: {
-      ...(body ? { 'Content-Type': 'application/json' } : {}),
-      ...(token ? { Authorization: 'Bearer ' + token } : {}),
-    },
-    body: body ? JSON.stringify(body) : undefined,
-    signal: AbortSignal.timeout(12000),
-  })
-  const data = await r.json()
-  if (!r.ok) {
-    if (r.status === 401 && token) window.dispatchEvent(new Event('expired'))
-    throw Error(data.error || 'Please try again.')
-  }
-  return data
-}
+import { deliver } from '../../../shared/cricket.js'
+import { read, save } from '../../services/storage.js'
+import { getMatch } from './match.api.js'
+import { openSocket } from '../../services/socket.js'
+
 function upsert(rows, item, key = 'id') {
   return [...rows.filter((x) => x[key] !== item[key]), item].sort((a, b) => a[key] - b[key]).slice(-60)
 }
@@ -71,7 +43,7 @@ export function useLive() {
     function processEvent(e) {
       if (closed || e.target !== socket) return
       const event = JSON.parse(e.data)
-      if (event.type === 'ball') {
+      if (event.type === socketEvents.ball) {
         if (event.seq <= model.state.seq) return
         if (event.seq !== model.state.seq + 1) {
           socket.close()
@@ -102,7 +74,7 @@ export function useLive() {
           )
         watch()
       }
-      if (event.type === 'commentary')
+      if (event.type === socketEvents.commentary)
         commit({
           ...model,
           ai: 'online',
@@ -110,25 +82,21 @@ export function useLive() {
             b.seq === event.seq ? { ...b, commentary: event.commentary, source: 'model' } : b
           ),
         })
-      if (event.type === 'summary')
+      if (event.type === socketEvents.summary)
         commit({ ...model, summaries: [event.summary, ...model.summaries].slice(0, 2) })
-      if (event.type === 'chat') commit({ ...model, chat: upsert(model.chat, event.message) })
-      if (event.type === 'leaderboard') commit({ ...model, leaderboard: event.leaderboard })
+      if (event.type === socketEvents.chat) commit({ ...model, chat: upsert(model.chat, event.message) })
+      if (event.type === socketEvents.leaderboard) commit({ ...model, leaderboard: event.leaderboard })
     }
     async function connect() {
       if (closed) return
       try {
         if (!model || first) {
           first = false
-          const fresh = await api(room)
+          const fresh = await getMatch()
           if (closed) return
           commit(fresh)
         }
-        const url = new URL('/ws', location.href)
-        url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:'
-        url.searchParams.set('matchId', 'demo')
-        url.searchParams.set('since', model.state.seq)
-        const own = (socket = new WebSocket(url))
+        const own = (socket = openSocket(model.state.seq))
         own.onmessage = processEvent
         own.onopen = async () => {
           if (closed || socket !== own) return
@@ -139,7 +107,7 @@ export function useLive() {
           opened = true
           // Refresh ephemeral data after opening. Replay alone advances the score.
           try {
-            const extra = await api(room)
+            const extra = await getMatch()
             if (closed || socket !== own || !model) return
             const chat = extra.chat.reduce((rows, item) => upsert(rows, item), model.chat)
             const updates = new Map(
@@ -190,32 +158,4 @@ export function useLive() {
     }
   }, [retry])
   return { match, status, caught, retry: () => again((x) => x + 1) }
-}
-
-export async function toggleAlerts(match, enabled, user) {
-  if (!('Notification' in window) || !navigator.serviceWorker || !window.isSecureContext)
-    throw Error('Alerts require HTTPS and notification support on this device.')
-  const reg = await navigator.serviceWorker.ready
-  if (enabled) {
-    const sub = await reg.pushManager?.getSubscription()
-    if (sub) {
-      if (user) await api('/api/push', { endpoint: sub.endpoint }, 'DELETE')
-      await sub.unsubscribe()
-    }
-    save('alerts', null)
-    return 'Wicket alerts off'
-  }
-  if ((await Notification.requestPermission()) !== 'granted')
-    throw Error('Enable notifications in browser settings first.')
-  if (match.pushKey && user && reg.pushManager) {
-    const key = Uint8Array.from(atob(match.pushKey.replaceAll('-', '+').replaceAll('_', '/')), (c) =>
-      c.charCodeAt(0)
-    )
-    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key })
-    await api('/api/push', sub.toJSON())
-    save('alerts', 'push')
-    return 'Background wicket alerts on'
-  }
-  save('alerts', 'local')
-  return 'Wicket alerts on while this page is open'
 }

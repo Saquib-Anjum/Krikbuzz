@@ -1,0 +1,13 @@
+:root {
+  font:
+    14px/1.5 Inter,
+    sans-serif;
+  background: #f4f6fa;
+  color: #17213a;
+  --blue: #3059ea;
+  --line: #e3e8f0;
+  --muted: #606e85;
+  --ink: #131f39;
+  --gap: 20px;
+  font-synthesis: none;
+}

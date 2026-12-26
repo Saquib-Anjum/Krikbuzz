@@ -1,3 +1,4 @@
+@import './variables.css';
 @font-face {
   font-family: Inter;
   font-weight: 100 900;
@@ -9,19 +10,6 @@
   font-weight: 200 800;
   src: url('@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2') format('woff2');
   font-display: swap;
-}
-:root {
-  font:
-    14px/1.5 Inter,
-    sans-serif;
-  background: #f4f6fa;
-  color: #17213a;
-  --blue: #3059ea;
-  --line: #e3e8f0;
-  --muted: #606e85;
-  --ink: #131f39;
-  --gap: 20px;
-  font-synthesis: none;
 }
 * {
   box-sizing: border-box;
@@ -1404,4 +1392,86 @@ th small {
 }
 .forecast .dataGrid b {
   color: var(--blue);
+}
+.banner {
+  overflow: hidden;
+}
+.flight {
+  position: absolute;
+  pointer-events: none;
+  right: 14%;
+  top: 50%;
+  margin-top: clamp(-76px, -6vw, -44px);
+  width: clamp(88px, 12vw, 152px);
+  filter: drop-shadow(0 12px 12px #020d3890);
+}
+.flight canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ground {
+    animation: panIn 1.4s cubic-bezier(0.2, 0.75, 0.35, 1);
+  }
+  .latest .outcome {
+    animation: pop 0.4s ease-out;
+  }
+  .bar {
+    transition: height 0.45s ease;
+  }
+  @keyframes panIn {
+    from {
+      transform: scale(1.09);
+    }
+  }
+  @keyframes pop {
+    from {
+      transform: translateY(5px) scale(0.65);
+    }
+  }
+}
+.runRate {
+  margin: 16px 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.runRate svg {
+  display: block;
+  width: 100%;
+  height: 110px;
+  color: var(--blue);
+  background: repeating-linear-gradient(transparent 0 26px, var(--line) 26px 27px);
+}
+.skeleton {
+  display: block;
+  width: 60%;
+  height: 18px;
+  background: var(--line);
+  border-radius: 8px;
+  margin: 12px auto;
+  animation: pulse 1s alternate infinite;
+}
+@keyframes pulse {
+  to {
+    opacity: 0.4;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (max-width: 699px) and (prefers-reduced-motion: no-preference) {
+    .banner {
+      view-timeline-name: --stadium;
+    }
+    .ground {
+      animation: stadiumZoom linear both;
+      animation-timeline: --stadium;
+      animation-range: exit 0% exit 100%;
+    }
+    @keyframes stadiumZoom {
+      to {
+        scale: 1.18;
+        translate: -4% 0;
+      }
+    }
+  }
 }

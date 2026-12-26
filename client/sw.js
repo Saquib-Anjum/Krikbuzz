@@ -17,6 +17,14 @@ self.addEventListener('activate', (e) =>
 )
 self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url)
+  if (
+    e.request.mode === 'navigate' &&
+    u.origin === self.location.origin &&
+    /^\/match\/?$/.test(u.pathname)
+  ) {
+    e.respondWith(caches.match('/').then((hit) => hit || fetch(e.request)))
+    return
+  }
   if (e.request.method !== 'GET' || u.origin !== self.location.origin || !FILES.includes(u.pathname))
     return
   e.respondWith(caches.match(u.pathname).then((hit) => hit || fetch(e.request)))
@@ -33,5 +41,5 @@ self.addEventListener('push', (e) => {
 })
 self.addEventListener('notificationclick', (e) => {
   e.notification.close()
-  e.waitUntil(self.clients.openWindow('/'))
+  e.waitUntil(self.clients.openWindow('/match'))
 })

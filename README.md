@@ -105,7 +105,7 @@ Third-party model use can transmit question text and chat content. Inform users 
 - `server/store.js` owns SQL, transaction boundaries, settlement and snapshots.
 - `server/app.js`, `auth.js`, `hub.js` and `push.js` handle HTTP, identity, replay and notifications.
 - `server/intelligence.js` and `server/lookup.js` handle validated generation and evidence lookup.
-- `client/live.js` reconnects and applies events. The React components live in `client/`.
+- `client/features/match/useLiveMatch.js` reconnects and applies events. The React components live in `client/`.
 - `test/` contains the contract suite, browser journey and fan-out harness.
 
 The flags come from flag-icons. Inter and Manrope are bundled through Fontsource. The interface uses Lucide icons and a custom stadium illustration.

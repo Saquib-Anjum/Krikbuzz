@@ -5,7 +5,7 @@ test('fan journey on a phone, cached offline scorecard, online replay', async ({
   page.on('pageerror', (e) => errors.push(e.message))
   await page.setViewportSize({ width: 390, height: 844 })
   const button = (name) => page.getByRole('button', { name, exact: true })
-  await page.goto('/')
+  await page.goto('/match')
   await expect(page.locator('.status')).toHaveText('Live')
   await button('Ask').click()
   await button('Top scorer?').click()
