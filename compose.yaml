@@ -3,7 +3,7 @@ x-app: &app
   build: .
   image: krikbuzz-live:local
   restart: unless-stopped
-  env_file: .env
+  env_file: ${KRIKBUZZ_ENV_FILE:-.env}
   environment:
     HOST: "0.0.0.0"
     PORT: "3000"
@@ -37,6 +37,12 @@ services:
     ports: ["127.0.0.1:3201:3000"]
   app2:
     <<: *app
+    # Initialize the shared SQLite database before the second writer starts.
+    depends_on:
+      app1:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     ports: ["127.0.0.1:3202:3000"]
 volumes:
   match-data:

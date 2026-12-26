@@ -109,3 +109,11 @@ Third-party model use can transmit question text and chat content. Inform users 
 - `test/` contains the contract suite, browser journey and fan-out harness.
 
 The flags come from flag-icons. Inter and Manrope are bundled through Fontsource. The interface uses Lucide icons and a custom stadium illustration.
+
+## WhatsApp wicket alerts
+
+One opted-in recipient can receive alerts for the simulated match. Configure a [Twilio WhatsApp sender](https://www.twilio.com/docs/whatsapp) and get WhatsApp approval for a [content template](https://www.twilio.com/docs/content/content-api-resources) such as “Krikbuzz simulated match — wicket for {{1}}. The score is {{2}}. Follow the next ball in Krikbuzz.”
+
+In the server's private .env file, set TWILIO_ACCOUNT_SID and TWILIO_AUTH_TOKEN from Twilio Console, TWILIO_CONTENT_SID to the approved HX identifier, WHATSAPP_FROM to the registered sender and WHATSAPP_TO to the consenting recipient. Use international numbers beginning with + and omit the whatsapp: prefix. Set WHATSAPP_ENABLED=1 and restart to begin. Set it back to 0 and restart to stop.
+
+The simulator runs unattended. Twilio charges may apply. WHATSAPP_DAILY_LIMIT defaults to five attempts per UTC day per database, including failed submissions. Check Twilio message logs for delivery status. Browser push settings are independent.
