@@ -1,7 +1,10 @@
-export function SuggestedQuestions({ busy, send }) {
+export function SuggestedQuestions({ busy, send, live }) {
   return (
     <div className="row prompts">
-      {['Top scorer?', 'Last over?', 'What did I miss?'].map((q) => (
+      {(live
+        ? ['Score?', 'Run rate?', 'Summary?']
+        : ['Top scorer?', 'Last over?', 'What did I miss?']
+      ).map((q) => (
         <button key={q} disabled={busy} onClick={() => send(q)}>
           {q}
         </button>

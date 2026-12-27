@@ -18,7 +18,8 @@ export function useChat(match, user, login) {
     try {
       wait(true)
       fail('')
-      await sendMessage(text)
+      await sendMessage(text, match.path)
+      match.refresh?.()
       set('')
     } catch (e) {
       fail(e.message)

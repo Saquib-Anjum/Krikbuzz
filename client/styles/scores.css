@@ -1,0 +1,202 @@
+.scoreSwitch {
+  display: inline-flex;
+  gap: 4px;
+  background: #e1e7f3;
+  border-radius: 30px;
+  padding: 4px;
+  margin-bottom: 18px;
+}
+.scoreSwitch a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 15px;
+  border-radius: 24px;
+  color: var(--ink);
+  font-weight: 650;
+  text-decoration: none;
+}
+.scoreSwitch [aria-current] {
+  background: #162a58;
+  color: white;
+}
+.realScores h1 {
+  font-size: clamp(26px, 4vw, 38px);
+  letter-spacing: -0.04em;
+}
+.realScores p {
+  margin-top: 10px;
+}
+.scoreGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 18px;
+  margin-top: 24px;
+}
+.scoreGrid button {
+  display: block;
+  text-align: left;
+  padding: 22px;
+  overflow-wrap: anywhere;
+}
+.scoreGrid strong {
+  color: var(--blue);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.scoreGrid h2 {
+  margin: 12px 0;
+}
+.scoreGrid .row {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.scoreGrid b {
+  white-space: nowrap;
+  font-size: 18px;
+}
+.scoreGrid small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.realScores .shade {
+  background: linear-gradient(90deg, #101c42 12%, #10224bec 45%, #11235045);
+}
+.realScores .heroContent {
+  position: relative;
+  max-width: 750px;
+  overflow-wrap: anywhere;
+}
+.realScores h1 {
+  margin: 18px 0 12px;
+  line-height: 1.12;
+}
+.liveTools,
+.liveBar,
+.liveNav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-bottom: 16px;
+}
+.liveTools .scoreSwitch {
+  margin: 0;
+}
+.liveTools select {
+  flex: 1;
+  min-width: min(100%, 260px);
+  max-width: 100%;
+  border: 1px solid var(--line);
+  background: white;
+  padding: 12px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+.liveLine {
+  display: flex;
+  align-items: baseline;
+  gap: 15px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.liveLine span:first-child {
+  width: 38%;
+}
+.liveLine b {
+  font-size: clamp(24px, 3vw, 40px);
+  letter-spacing: -0.05em;
+}
+.liveLine span:last-child {
+  font-size: 14px;
+  color: #dbe8ff;
+}
+.liveNote {
+  color: #daff8d;
+  margin-top: 14px;
+  font-weight: 650;
+}
+.liveBar {
+  padding: 16px 24px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.liveBar span {
+  margin-right: auto;
+}
+.liveBar a,
+.liveBar button,
+.liveNav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 650;
+  color: var(--blue);
+  text-decoration: none;
+}
+.liveNav {
+  padding: 18px 0 0;
+  gap: 18px;
+}
+.liveStack {
+  display: grid;
+  gap: var(--gap);
+  min-width: 0;
+}
+.liveEntry {
+  padding: 15px 0;
+  overflow-wrap: anywhere;
+}
+.liveEntry + .liveEntry {
+  border-top: 1px solid var(--line);
+}
+.liveEntry h3 {
+  margin: 5px 0;
+  font-size: 16px;
+}
+.liveEntry small {
+  color: var(--muted);
+}
+.liveEntry progress {
+  width: 100%;
+  accent-color: var(--blue);
+}
+.realScores .chatCard {
+  display: block;
+}
+.realScores [id] {
+  scroll-margin-top: 90px;
+}
+#livePicks p {
+  margin-bottom: 12px;
+}
+#fixtures {
+  margin-top: 32px;
+}
+.scoreGrid button[aria-pressed='true'],
+.scoreGrid button:hover {
+  border-color: var(--blue);
+}
+@media (max-width: 760px) {
+  .realScores .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .realScores .meta {
+    white-space: normal;
+    flex-wrap: wrap;
+  }
+  .liveLine {
+    font-size: 14px;
+    gap: 9px;
+  }
+  .liveBar {
+    padding: 14px;
+  }
+  .liveNav {
+    gap: 12px;
+    font-size: 13px;
+  }
+}

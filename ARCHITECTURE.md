@@ -103,3 +103,31 @@ The first limit depends on the load. A mass reconnect stresses file descriptors,
 3. Move writes to PostgreSQL with a match-row lock and unique picks. Use a transactional outbox with a durable ordered event stream. Batch settlement and materialize leaderboard ranks.
 4. Run model calls and push in bounded worker queues with idempotency keys, spend limits and retries. Add distributed request budgets and per-room abuse controls.
 5. Re-run synchronized arrivals, sustained traffic, gateway failure, slow clients and reconnect storms from multiple geographic regions.
+
+## External scores and Telegram
+
+The simulator owns the required `demo` contract. The optional [CricketData adapter](server/scores.js) polls aggregate scores independently. A provider outage can leave the external page stale while demo deliveries continue.
+
+```mermaid
+flowchart LR
+    Provider[CricketData] -->|currentMatches| Poll[Polling replica]
+    Poll --> Feed[(cricket_feed)]
+    Poll --> History[(live_updates and live_picks)]
+    Feed --> API[GET /api/live-scores]
+    API --> Browser[React /live]
+    Poll -->|Changed scores| Sender[Telegram sender]
+    Demo[Committed demo wicket] --> Sender
+    Sender --> Budget[(telegram_usage)]
+    Sender -->|Reserved attempt| Chat[One Telegram chat]
+```
+
+| Table | Identity and update rule |
+| --- | --- |
+| `cricket_feed` | Singleton row 1 holds the polling deadline, last update, failure flag and validated snapshot. Replicas share the deadline. |
+| `live_updates` | One row per match and changed snapshot timestamp. Stores score, status, completion and the difference in total runs across innings. |
+| `live_picks` | Match, user and timestamp identify a boolean pick on a gain of at least 20 runs by the next score change. A negative correction or unchanged final score voids the pending pick. |
+| `telegram_usage` | UTC date identifies a shared count of attempted sends. An atomic conditional upsert enforces the cap even after a restart. |
+
+The external room accepts a pick only against a current, ready snapshot with a score and an unfinished match. It rejects a second pending pick. This market has no effect on demo over points. External Ask selects among score, rate, status, summary and wickets. A provider snapshot cannot support player-level or delivery-level claims.
+
+The [Telegram sender](server/telegram.js) reserves budget before constructing a digest or calling Telegram. A failed request consumes budget. This favors bounded spend over guaranteed notification delivery. There is no durable notification queue. See [setup and command status](docs/TELEGRAM.md).

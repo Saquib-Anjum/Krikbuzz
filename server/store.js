@@ -35,6 +35,8 @@ export function openStore(path) {
       PRIMARY KEY(match,round,innings));
     CREATE TABLE IF NOT EXISTS subscriptions(endpoint TEXT PRIMARY KEY,user INTEGER REFERENCES users,body TEXT);
   `)
+  db.exec(`CREATE TABLE IF NOT EXISTS live_updates(match TEXT,at INTEGER,body TEXT,delta INTEGER,PRIMARY KEY(match,at));
+ CREATE TABLE IF NOT EXISTS live_picks(match TEXT,user INTEGER,at INTEGER,pick INTEGER,result INTEGER,PRIMARY KEY(match,user,at));`)
   const run = (sql, ...args) => db.prepare(sql).run(...args)
   const get = (sql, ...args) => db.prepare(sql).get(...args)
   const all = (sql, ...args) => db.prepare(sql).all(...args)

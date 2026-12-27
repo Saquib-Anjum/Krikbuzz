@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { askQuestion } from './ai.api.js'
 
-export function useAskMatch() {
+export function useAskMatch(path) {
   const [question, set] = useState(''),
     [result, answer] = useState(null),
     [busy, wait] = useState(false)
@@ -20,7 +20,7 @@ export function useAskMatch() {
     try {
       fail('')
       wait(true)
-      const data = await askQuestion(q)
+      const data = await askQuestion(q, path)
       answer({ ...data, q })
       set('')
     } catch (e) {

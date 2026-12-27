@@ -15,7 +15,8 @@ export function AIResponse({ busy, result }) {
                   : result.source === 'refusal'
                     ? 'Unavailable'
                     : 'Scorecard'}{' '}
-                · Delivery #{result.seq}
+                ·{' '}
+                {result.updated ? new Date(result.updated).toLocaleString() : 'Delivery #' + result.seq}
               </small>
             </div>
           </div>

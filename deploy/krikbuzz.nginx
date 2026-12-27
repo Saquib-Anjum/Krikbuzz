@@ -1,4 +1,14 @@
 # Separate virtual host. Replace the hostname before enabling it.
+map $uri $krikbuzz_upgrade {
+    default "";
+    /ws $http_upgrade;
+}
+
+map $krikbuzz_upgrade $krikbuzz_connection {
+    default upgrade;
+    "" close;
+}
+
 upstream krikbuzz_nodes {
     least_conn;
     server 127.0.0.1:3201;
@@ -15,8 +25,8 @@ server {
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_set_header X-Forwarded-For $remote_addr;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection "upgrade";
+        proxy_set_header Upgrade $krikbuzz_upgrade;
+        proxy_set_header Connection $krikbuzz_connection;
         proxy_read_timeout 90s;
         proxy_send_timeout 90s;
         proxy_buffering off;

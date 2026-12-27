@@ -182,12 +182,8 @@
 .featureList {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 5%;
+  gap: 3%;
   margin-top: 60px;
-}
-.featureList article {
-  border-top: 1px solid #445071;
-  padding-top: 32px;
 }
 .featureList svg {
   color: var(--lime);
@@ -327,5 +323,90 @@
   }
   .landing .kicker {
     font-size: 9px;
+  }
+}
+.featurePhoto {
+  position: relative;
+}
+.featurePhoto img {
+  width: 100%;
+  display: block;
+  aspect-ratio: 3/2;
+  object-fit: cover;
+  border-radius: 18px;
+}
+.featurePhoto svg {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  background: #080d1ded;
+  padding: 10px;
+  box-sizing: content-box;
+  border-radius: 50%;
+}
+#guide {
+  border-top: 1px solid #445071;
+}
+.phaseButtons,
+.sampleOver div,
+.sampleOver ol {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+}
+.phaseButtons {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  margin: 32px 0;
+}
+.phaseButtons button {
+  padding: 12px 20px;
+  border: 1px solid #445071;
+  border-radius: 32px;
+  font-weight: 600;
+}
+.phaseButtons button[aria-pressed='true'],
+.sampleOver .boundary {
+  background: var(--lime);
+  color: #080d1d;
+}
+.phaseBody {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 8%;
+}
+.sampleOver {
+  background: linear-gradient(125deg, #1d3986, #121e3c);
+  padding: clamp(18px, 3vw, 40px);
+  border-radius: 20px;
+}
+.sampleOver ol {
+  list-style: none;
+  padding: 0;
+  margin: 26px 0;
+}
+.sampleOver li {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  flex: 1;
+  max-width: 60px;
+  background: #ffffff20;
+  border-radius: 50%;
+  font-weight: 700;
+}
+.sampleOver a {
+  color: var(--lime);
+  font-weight: 600;
+}
+@media (max-width: 850px) {
+  .phaseBody {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .phaseButtons button {
+    font-size: 13px;
+    padding: 10px;
   }
 }

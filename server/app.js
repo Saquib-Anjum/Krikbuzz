@@ -1,3 +1,5 @@
+import { installLiveRoom } from './live-room.js'
+import { createScores } from './scores.js'
 import { createTelegram } from './telegram.js'
 import express from 'express'
 import helmet from 'helmet'
@@ -53,6 +55,10 @@ export async function createApp({ env = process.env, auto = true, request = fetc
   const auth = await installAuth(app, store, env)
   const push = installPush(app, auth, store, env)
   const telegram = createTelegram(env, store, request)
+  const scores = createScores(env, store, ai, request)
+  app.get('/api/live-scores', (req, res) => res.json(scores.read()))
+  installLiveRoom(app, store, scores, ai, auth, env)
+  if (auto) scores.start()
   const live = hub(server, store, env)
   const { emit } = live
   const { get, run, all } = store
@@ -206,7 +212,10 @@ export async function createApp({ env = process.env, auto = true, request = fetc
     res.status(201).json({ prediction })
   })
   room.get('/chat', (req, res) => res.json({ chat: store.snapshot().chat }))
-  room.post('/chat', auth, async (req, res) => {
+  room.post('/chat', auth, postChat)
+  app.post('/api/live-scores/:id/chat', auth, postChat)
+  async function postChat(req, res) {
+    const channel = req.game ? 'live:' + req.game.id : 'demo'
     const { text } = postText.parse(req.body)
     if (!store.allowMessage(req.user.id))
       return fail(res, 429, 'Five messages per 10 seconds. Give it a moment.')
@@ -216,16 +225,17 @@ export async function createApp({ env = process.env, auto = true, request = fetc
       return fail(res, 503, 'Moderation is temporarily unavailable. Please retry.')
     const timestamp = Date.now()
     const id = run(
-      "INSERT INTO chat(match,user,text,timestamp,moderation) VALUES('demo',?,?,?,?)",
+      'INSERT INTO chat(match,user,text,timestamp,moderation) VALUES(?,?,?,?,?)',
+      channel,
       req.user.id,
       text,
       timestamp,
       moderation
     ).lastInsertRowid
     const message = { id, userId: req.user.id, name: req.user.name, text, timestamp }
-    emit({ type: 'chat', message })
+    if (!req.game) emit({ type: 'chat', message })
     res.status(201).json({ message })
-  })
+  }
   room.post(
     '/ask',
     rateLimit({
@@ -245,7 +255,7 @@ export async function createApp({ env = process.env, auto = true, request = fetc
     res.json({ ball: advance(true) })
   })
   app.use('/api', (req, res) => fail(res, 404, 'Endpoint not found.'))
-  app.get('/match', (req, res) =>
+  app.get(['/match', '/live'], (req, res) =>
     res.set('Cache-Control', 'no-cache').sendFile('index.html', { root: 'dist' })
   )
   app.use(
@@ -274,6 +284,7 @@ export async function createApp({ env = process.env, auto = true, request = fetc
     advance,
     async close() {
       closed = true
+      scores.stop()
       clearInterval(timer)
       live.close()
       await new Promise((resolve) => server.close(resolve))
