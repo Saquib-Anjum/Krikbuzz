@@ -2,9 +2,13 @@
 
 [README](../README.md) · [Command list](#command-list) · [Implementation](../server/telegram.js)
 
-**Available today** — one configured chat can receive automatic wickets from the simulator and score digests from CricketData. Each stream has its own switch. Both use the same bot, chat and daily allowance.
+## Enable command replies
 
-**Planned** — the 28 commands below describe the requested interactive bot. The server currently calls `sendMessage` only. It has no webhook, update consumer, command dispatcher or per-chat preferences. Pressing Start opens the conversation so the bot can send alerts. It does not trigger a custom welcome.
+Set `TELEGRAM_COMMANDS_ENABLED=1` and `TELEGRAM_BOT_TOKEN` in the server environment, then restart. For Docker use the deployment environment file and rebuild the app. Compose runs the listener on app1 and sets `TELEGRAM_POLLER=0` on app2. Use one poller per token. An active webhook or simultaneous getUpdates client can cause HTTP 409. HTTP 401 indicates invalid credentials.
+
+Send a fresh `/start` for the keyboard, then `/score` and `/ask Who is the top scorer?`. Commands use the simulated T20 match. Messages over five minutes old are skipped. Replies go back to the requesting chat. The server records the update cursor before replying, so a failed send requires a fresh command.
+
+In a private chat, `/subscribe` enables wickets by default. Toggle events individually or send `/unsubscribe` to stop. Automatic alert batches share the daily limit. Command replies are independent. The configured destination below is optional for interactive commands. Stop polling before using manual getUpdates.
 
 ## Connect a private chat or group
 
@@ -34,7 +38,7 @@ JS
 | `TELEGRAM_ENABLED=1` | Send a simulated wicket with the batting team and score. Set to 0 to silence the demo. |
 | `LIVE_TELEGRAM_ENABLED=1` | With `CRICKET_API_KEY`, send one digest per poll containing changed scores and newly completed fixtures. The first poll can include ongoing games. |
 | `CRICKET_POLL_SECONDS=900` | Default 15-minute interval, minimum 30 seconds. Check provider quota before reducing it. |
-| `TELEGRAM_DAILY_LIMIT=5` | Positive integer. SQLite reserves a slot before each attempt across both replicas. Failed sends count. The allowance resets on the next UTC date. |
+| `TELEGRAM_DAILY_LIMIT=5` | Positive integer. SQLite reserves a slot before each alert batch across both replicas. Failed sends count. The allowance resets on the next UTC date. |
 
 ## Verify delivery
 
@@ -42,11 +46,11 @@ JS
 - For a real smoke test, enable simulated wickets and wait for a wicket on `/match`. Expect a message like `Krikbuzz simulated match — Wicket! IND 80/2`. A normal ball produces no message.
 - If no ID appears, send a new command and try again. An active webhook or another polling process can interfere with update retrieval.
 - If alerts stop, check permissions, startup validation, server warnings, the UTC cap and `GET /api/live-scores` for feed status. The sender times out after five seconds and does not retry. Rotate a leaked token through BotFather.
-- To disable all Telegram sends, set both switches to 0 and restart. Browser notifications are configured separately.
+- To disable all Telegram sends, set all three enable switches to 0 and restart. Browser notifications are configured separately.
 
 ## Command list
 
-Proposed BotFather `/setcommands` format. Users type a slash before the name, for example `/ask Who is the top scorer?`. Registering a menu only advertises commands. Publish it once handlers are available.
+BotFather `/setcommands` format. Users type a slash before the name, for example `/ask Who is the top scorer?`.
 
 ```text
 start - 🏏 Welcome and interactive menu
@@ -85,5 +89,5 @@ milestones - 💯 Toggle fifty and century alerts
 | --- | --- |
 | Score, deliveries and partnership | The demo snapshot and ordered ball log contain delivery detail. CricketData polling can skip entire overs. Never infer missing balls from a score delta. |
 | Ask and recap | The demo Ask endpoint returns verified facts. Innings highlights appear after an innings ends. Unsupported questions receive a refusal. |
-| Momentum and forecasts | Insights shows recent performance and next-over buckets. Match win probability, tactical advice and comedy need separate implementations. |
-| Subscriptions | Environment settings control the single destination. A multi-chat bot would need stored opt-ins, per-chat preferences and a way to stop delivery. |
+| Momentum and forecasts | Momentum covers six deliveries. Win estimates use 200 simulated finishes. Key player uses batting runs. AI commentary for analysis, summary, prediction, strategy, explain and roast is labeled and can be unavailable. |
+| Subscriptions | SQLite stores per-chat choices. Configured external digests stay restricted to the operator’s destination. |

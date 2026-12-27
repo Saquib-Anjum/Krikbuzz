@@ -118,7 +118,7 @@ flowchart LR
     Poll -->|Changed scores| Sender[Telegram sender]
     Demo[Committed demo wicket] --> Sender
     Sender --> Budget[(telegram_usage)]
-    Sender -->|Reserved attempt| Chat[One Telegram chat]
+    Sender -->|Reserved attempt| Chat[Eligible Telegram chats]
 ```
 
 | Table | Identity and update rule |
@@ -126,8 +126,10 @@ flowchart LR
 | `cricket_feed` | Singleton row 1 holds the polling deadline, last update, failure flag and validated snapshot. Replicas share the deadline. |
 | `live_updates` | One row per match and changed snapshot timestamp. Stores score, status, completion and the difference in total runs across innings. |
 | `live_picks` | Match, user and timestamp identify a boolean pick on a gain of at least 20 runs by the next score change. A negative correction or unchanged final score voids the pending pick. |
-| `telegram_usage` | UTC date identifies a shared count of attempted sends. An atomic conditional upsert enforces the cap even after a restart. |
+| `telegram_usage` | UTC date identifies a shared count of alert batches. An atomic conditional upsert enforces the cap even after a restart. |
 
 The external room accepts a pick only against a current, ready snapshot with a score and an unfinished match. It rejects a second pending pick. This market has no effect on demo over points. External Ask selects among score, rate, status, summary and wickets. A provider snapshot cannot support player-level or delivery-level claims.
 
 The [Telegram sender](server/telegram.js) reserves budget before constructing a digest or calling Telegram. A failed request consumes budget. This favors bounded spend over guaranteed notification delivery. There is no durable notification queue. See [setup and command status](docs/TELEGRAM.md).
+
+The optional [command listener](server/bot.js) uses long polling on app1. The `telegram_cursor` table stores the next update ID per bot. Claiming an update before handling it prevents replayed toggles but can lose a reply after a crash. Both writers consult `telegram_preferences` for private-chat subscriptions and event filters. Interactive replies bypass the scheduled alert budget. Command processing is sequential, so slow AI calls can delay subsequent commands.

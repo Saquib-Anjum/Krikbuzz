@@ -249,7 +249,7 @@ The index covers source, assets and configuration in the working tree. Dependenc
 | File | Responsibility |
 | --- | --- |
 | [FILES.md](../docs/FILES.md) | This source index |
-| [TELEGRAM.md](../docs/TELEGRAM.md) | Bot configuration and proposed menu |
+| [TELEGRAM.md](../docs/TELEGRAM.md) | Bot configuration and command menu |
 
 ## public
 
@@ -266,6 +266,7 @@ The index covers source, assets and configuration in the working tree. Dependenc
 | --- | --- |
 | [app.js](../server/app.js) | HTTP contract and simulation orchestration |
 | [auth.js](../server/auth.js) | Passwords, sessions and roles |
+| [bot.js](../server/bot.js) | Telegram polling, keyboard, match commands and alert preferences |
 | [check-ai.js](../server/check-ai.js) | Real provider smoke checks |
 | [hub.js](../server/hub.js) | Socket replay and Redis distribution |
 | [intelligence.js](../server/intelligence.js) | Model adapter, validation and fallbacks |

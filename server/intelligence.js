@@ -173,6 +173,17 @@ export function createAI(env = process.env, request = fetch) {
   }
   return {
     enabled,
+    async botComment(task, evidence) {
+      const result = await json(
+        'Give one short cricket ' +
+          task +
+          ' based only on supplied simulated match evidence. Use no numbers or new names. Label speculation as opinion. For roast, keep humor friendly. Return {"comment":"..."}.',
+        { evidence }
+      )
+      return typeof result?.comment === 'string' && /^[\p{L} ,’“”‘'!.?–-]{4,350}$/u.test(result.comment)
+        ? result.comment
+        : null
+    },
     async liveAnswer(question, facts) {
       const result = await json(
         'Select the fact answering the cricket question. Use unavailable for unsupported questions, player details or predictions. Output {"id":"score|rate|status|summary|wickets|unavailable"} with a single key value.',

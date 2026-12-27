@@ -4,7 +4,7 @@ x-app: &app
   image: krikbuzz-live:local
   restart: unless-stopped
   env_file: ${KRIKBUZZ_ENV_FILE:-.env}
-  environment:
+  environment: &app-env
     HOST: "0.0.0.0"
     PORT: "3000"
     DB_PATH: /app/data/live.sqlite
@@ -37,6 +37,9 @@ services:
     ports: ["127.0.0.1:3201:3000"]
   app2:
     <<: *app
+    environment:
+      <<: *app-env
+      TELEGRAM_POLLER: "0"
     # Initialize the shared SQLite database before the second writer starts.
     depends_on:
       app1:
