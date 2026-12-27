@@ -17,41 +17,29 @@ Set the repository public when ready. Check that the actual repository creation 
 
 ## 2. Run two hubs
 
-On the target host, choose a new folder and clone your reviewed repository. Use an always-on VM with a durable disk. Confirm adequate RAM and disk before sharing a small VM with other services.
+From the repository root on a Docker Compose host with curl, run the deployment script.
 
 ```sh
-git clone https://github.com/YOUR-ACCOUNT/krikbuzz-live.git
-cd krikbuzz-live
-cp .env.example .env
-chmod 600 .env
-nano .env
+./deploy/up.sh
 ```
 
-Set `GROQ_API_KEY`, the model, a unique admin email and a strong private admin password. Set `VAPID_SUBJECT` to a real mailto contact. For VAPID generation and preflight, run these commands with Node 24.8+ installed in the project directory.
+The first run creates a private, Git-ignored `.env.production` with optional services disabled. The script builds one Node 24 image, starts Redis and both hubs, waits for health checks and probes both endpoints. Rerun it after updating code or configuration. Existing production settings and the named database volume persist. Avoid `docker compose down -v` because it deletes the database.
+
+For manual Compose commands in this shell, select the same file. Plain Compose defaults to the development .env.
 
 ```sh
-npm ci
-npm run vapid
-npm run ai:check
-docker compose config --quiet
-docker compose up -d --build --wait
+export KRIKBUZZ_ENV_FILE=.env.production
 docker compose ps
-curl -fsS http://127.0.0.1:3201/api/health
-curl -fsS http://127.0.0.1:3202/api/health
-npm run load -- http://127.0.0.1:3201,http://127.0.0.1:3202 50 10
 ```
 
-Do not regenerate VAPID keys on a redeploy. The Compose file binds only loopback ports 3201 and 3202, isolates Redis from public ingress, and shares a named local volume. It overrides the local host, port, proxy and database path. Keep the Compose project name stable. Never run `docker compose down -v` against the live setup. It removes the named volume.
-
-To operate with Docker alone, install dependencies in the container using the supplied Dockerfile. A first build needs no provider credentials. To mint keys without host Node, run `docker compose build app1`, then run the following from the project folder with an existing writable .env owned by your user.
+Before opening public access, configure any desired admin account in .env.production with a unique email and a password of 16 or more characters. Optional provider and Telegram settings are in [README](README.md). For background push, set VAPID_SUBJECT and generate keys once if missing.
 
 ```sh
-docker compose run --rm --no-deps --user "$(id -u):$(id -g)" -v "$PWD/.env:/app/.env" app1 node server/vapid.js
-docker compose run --rm --no-deps app1 node server/check-ai.js
-docker compose up -d --wait
+docker compose run --rm --no-deps --user "$(id -u):$(id -g)" -v "$PWD/.env.production:/app/.env" app1 node server/vapid.js
+./deploy/up.sh
 ```
 
-If the machine already runs Nginx, use its existing installation. Keep the other applications’ configuration unchanged.
+Both hubs bind only to loopback. Redis is internal. Keep the existing Nginx sites in place and use a separate hostname for Krikbuzz.
 
 ## 3. Public origin and TLS
 
@@ -90,4 +78,4 @@ docker compose logs --tail 80 app1 app2
 df -h /
 ```
 
-For a reviewed update, use `git pull --ff-only origin main`, then `docker compose up -d --build --wait`. Verify both hubs and retry the public load test. The deployment has two app processes but only one host. Machine failure still requires recovery from backup.
+For a reviewed update, use `git pull --ff-only origin main`, then `./deploy/up.sh`. Verify both hubs and retry the public load test. The deployment has two app processes but only one host. Machine failure still requires recovery from backup.

@@ -109,3 +109,14 @@ Third-party model use can transmit question text and chat content. Inform users 
 - `test/` contains the contract suite, browser journey and fan-out harness.
 
 The flags come from flag-icons. Inter and Manrope are bundled through Fontsource. The interface uses Lucide icons and a custom stadium illustration.
+
+## Telegram wicket alerts
+
+Send simulated match wickets to one Telegram chat.
+
+1. Open [@BotFather](https://t.me/BotFather), send `/newbot`, and save the token privately as `TELEGRAM_BOT_TOKEN` in the server's `.env`.
+2. Open your new bot and press Start. For a group, add the bot and send it a command in that group.
+3. With the token exported in your shell, run `curl -s "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getUpdates"`. Find the intended message and copy its `message.chat.id` into `TELEGRAM_CHAT_ID`, including any minus sign.
+4. Set `TELEGRAM_ENABLED=1` and restart the server. To stop alerts, set it to `0` and restart.
+
+The simulator runs unattended. `TELEGRAM_DAILY_LIMIT` defaults to five attempts per UTC day per database, including failed submissions. Browser push settings are independent.

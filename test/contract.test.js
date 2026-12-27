@@ -294,3 +294,26 @@ test('push subscription needs auth, rejects unapproved endpoints and can be revo
   assert.equal((await call('push', { endpoint: sub.endpoint }, token, 'DELETE')).code, 200)
   assert.equal(store.get('SELECT COUNT(*) AS total FROM subscriptions').total, 0)
 })
+
+test('only a wicket triggers a Telegram alert with the updated score', async (t) => {
+  const messages = []
+  const app = await createApp({
+    env: {
+      DB_PATH: ':memory:',
+      TELEGRAM_ENABLED: '1',
+      TELEGRAM_BOT_TOKEN: '123:test',
+      TELEGRAM_CHAT_ID: '456',
+    },
+    auto: false,
+    seed: false,
+    request: async (_, options) => {
+      messages.push(options.body.get('text'))
+      return Response.json({ ok: true })
+    },
+  })
+  t.after(() => app.close())
+  app.advance(true, '4')
+  const ball = app.advance(true, 'W')
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.deepEqual(messages, [`Krikbuzz simulated match — Wicket! ${ball.team} 4/1`])
+})
