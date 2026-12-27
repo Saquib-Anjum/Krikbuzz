@@ -1,3 +1,4 @@
+import { createBot } from './bot.js'
 import { installLiveRoom } from './live-room.js'
 import { createScores } from './scores.js'
 import { createTelegram } from './telegram.js'
@@ -54,6 +55,7 @@ export async function createApp({ env = process.env, auto = true, request = fetc
   app.get('/api/health', (req, res) => res.json({ status: 'ok' }))
   const auth = await installAuth(app, store, env)
   const push = installPush(app, auth, store, env)
+  const bot = createBot(env, store, ai, request)
   const telegram = createTelegram(env, store, request)
   const scores = createScores(env, store, ai, request)
   app.get('/api/live-scores', (req, res) => res.json(scores.read()))
@@ -121,13 +123,14 @@ export async function createApp({ env = process.env, auto = true, request = fetc
       if (ai.enabled) enrich(b).catch(() => console.warn('Commentary enrichment failed'))
       if (b.inningsEnd) recap(s, b).catch(() => console.warn('Recap failed'))
       if (b.wicket) push.notify(b).catch(() => console.warn('Wicket notification failed'))
-      if (b.wicket) telegram(b).catch(() => console.warn('Telegram wicket notification failed'))
+      telegram(b, s).catch(() => console.warn('Telegram wicket notification failed'))
     })
     return b
   }
   // Every instance may compete. BEGIN IMMEDIATE and due time admit only one writer.
   let timer
   if (auto) {
+    bot?.start()
     advance()
     timer = setInterval(() => {
       try {
@@ -284,6 +287,7 @@ export async function createApp({ env = process.env, auto = true, request = fetc
     advance,
     async close() {
       closed = true
+      bot?.stop()
       scores.stop()
       clearInterval(timer)
       live.close()

@@ -136,6 +136,6 @@ The flags come from flag-icons. Inter and Manrope are bundled through Fontsource
 
 ## Telegram and submission checks
 
-[Telegram setup and all 28 command names](docs/TELEGRAM.md) covers `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `TELEGRAM_DAILY_LIMIT`, `TELEGRAM_ENABLED` and `LIVE_TELEGRAM_ENABLED`. Automatic simulated wicket alerts and external score digests are implemented. Interactive commands are planned.
+[Telegram setup and all 28 command names](docs/TELEGRAM.md) covers `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `TELEGRAM_DAILY_LIMIT`, `TELEGRAM_ENABLED` and `LIVE_TELEGRAM_ENABLED`. Automatic simulated wicket alerts and external score digests are implemented. Set `TELEGRAM_COMMANDS_ENABLED=1` on the server for interactive commands. Use one poller per bot. Try `/start`, then `/score`.
 
 Before submitting, check the [file guide](docs/FILES.md) against the pushed branch. Run `npm test`, `npm run build` and `npm run test:e2e` with the documented prerequisites. Scan the working tree and full Git history for secrets, rotate exposed credentials and remove sensitive history before sharing. Verify the HTTPS link in an incognito window, including WebSocket upgrade and replay. Record the URL and measured results in [TESTING.md](TESTING.md).
