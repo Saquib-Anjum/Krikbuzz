@@ -32,7 +32,7 @@ export KRIKBUZZ_ENV_FILE=.env.production
 docker compose ps
 ```
 
-Before opening public access, configure any desired admin account in .env.production with a unique email and a password of 16 or more characters. Optional provider and WhatsApp settings are in [README](README.md). For background push, set VAPID_SUBJECT and generate keys once if missing.
+Before opening public access, configure any desired admin account in .env.production with a unique email and a password of 16 or more characters. Optional provider and Telegram settings are in [README](README.md). For background push, set VAPID_SUBJECT and generate keys once if missing.
 
 ```sh
 docker compose run --rm --no-deps --user "$(id -u):$(id -g)" -v "$PWD/.env.production:/app/.env" app1 node server/vapid.js

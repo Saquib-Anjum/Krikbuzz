@@ -110,10 +110,13 @@ Third-party model use can transmit question text and chat content. Inform users 
 
 The flags come from flag-icons. Inter and Manrope are bundled through Fontsource. The interface uses Lucide icons and a custom stadium illustration.
 
-## WhatsApp wicket alerts
+## Telegram wicket alerts
 
-One opted-in recipient can receive alerts for the simulated match. Configure a [Twilio WhatsApp sender](https://www.twilio.com/docs/whatsapp) and get WhatsApp approval for a [content template](https://www.twilio.com/docs/content/content-api-resources) such as “Krikbuzz simulated match — wicket for {{1}}. The score is {{2}}. Follow the next ball in Krikbuzz.”
+Send simulated match wickets to one Telegram chat.
 
-In the server's private .env file, set TWILIO_ACCOUNT_SID and TWILIO_AUTH_TOKEN from Twilio Console, TWILIO_CONTENT_SID to the approved HX identifier, WHATSAPP_FROM to the registered sender and WHATSAPP_TO to the consenting recipient. Use international numbers beginning with + and omit the whatsapp: prefix. Set WHATSAPP_ENABLED=1 and restart to begin. Set it back to 0 and restart to stop.
+1. Open [@BotFather](https://t.me/BotFather), send `/newbot`, and save the token privately as `TELEGRAM_BOT_TOKEN` in the server's `.env`.
+2. Open your new bot and press Start. For a group, add the bot and send it a command in that group.
+3. With the token exported in your shell, run `curl -s "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getUpdates"`. Find the intended message and copy its `message.chat.id` into `TELEGRAM_CHAT_ID`, including any minus sign.
+4. Set `TELEGRAM_ENABLED=1` and restart the server. To stop alerts, set it to `0` and restart.
 
-The simulator runs unattended. Twilio charges may apply. WHATSAPP_DAILY_LIMIT defaults to five attempts per UTC day per database, including failed submissions. Check Twilio message logs for delivery status. Browser push settings are independent.
+The simulator runs unattended. `TELEGRAM_DAILY_LIMIT` defaults to five attempts per UTC day per database, including failed submissions. Browser push settings are independent.

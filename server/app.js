@@ -1,4 +1,4 @@
-import { createWhatsApp } from './whatsapp.js'
+import { createTelegram } from './telegram.js'
 import express from 'express'
 import helmet from 'helmet'
 import { rateLimit } from 'express-rate-limit'
@@ -52,7 +52,7 @@ export async function createApp({ env = process.env, auto = true, request = fetc
   app.get('/api/health', (req, res) => res.json({ status: 'ok' }))
   const auth = await installAuth(app, store, env)
   const push = installPush(app, auth, store, env)
-  const whatsapp = createWhatsApp(env, store, request)
+  const telegram = createTelegram(env, store, request)
   const live = hub(server, store, env)
   const { emit } = live
   const { get, run, all } = store
@@ -115,7 +115,7 @@ export async function createApp({ env = process.env, auto = true, request = fetc
       if (ai.enabled) enrich(b).catch(() => console.warn('Commentary enrichment failed'))
       if (b.inningsEnd) recap(s, b).catch(() => console.warn('Recap failed'))
       if (b.wicket) push.notify(b).catch(() => console.warn('Wicket notification failed'))
-      if (b.wicket) whatsapp(b).catch(() => console.warn('WhatsApp wicket notification failed'))
+      if (b.wicket) telegram(b).catch(() => console.warn('Telegram wicket notification failed'))
     })
     return b
   }
