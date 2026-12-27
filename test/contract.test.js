@@ -317,3 +317,41 @@ test('only a wicket triggers a Telegram alert with the updated score', async (t)
   await new Promise((resolve) => setImmediate(resolve))
   assert.deepEqual(messages, [`Krikbuzz simulated match — Wicket! ${ball.team} 4/1`])
 })
+
+test('live rooms isolate chat, answer from feed and score one pick per change', async (t) => {
+  const { store, call, fan } = await fixture(t, { CRICKET_API_KEY: 'test' })
+  const { recordScores } = await import('../server/live-room.js')
+  const game = {
+    id: 'a',
+    name: 'A vs B',
+    status: 'Playing',
+    matchEnded: false,
+    score: [{ inning: 'A', r: 100, w: 3, o: 10 }],
+  }
+  const updated = Date.now()
+  function snapshot(at) {
+    const list = [game, { ...game, id: 'b' }]
+    recordScores(store, list, at)
+    store.run('UPDATE cricket_feed SET body=?,updated=?', JSON.stringify(list), at)
+  }
+  snapshot(updated)
+  const path = 'live-scores/a'
+  const { token } = await call('auth/signup', fan)
+  assert.equal((await call(path + '/chat', { text: 'Nice shot' })).code, 401)
+  assert.equal((await call(path + '/chat', { text: 'Nice shot' }, token)).code, 201)
+  assert.equal((await call(path)).chat.length, 1)
+  assert.equal((await call('live-scores/b')).chat.length, 0)
+  assert.equal((await call('/chat')).chat.length, 0)
+  assert.match((await call(path + '/ask', { question: 'Run rate?' })).answer, /10.00/)
+  assert.equal((await call(path + '/pick', { pick: true, updated }, token)).code, 201)
+  assert.equal((await call(path + '/pick', { pick: false, updated }, token)).code, 409)
+  snapshot(updated + 1)
+  assert.equal((await call(path + '/pick', null, token)).result, null)
+  game.score[0].r += 20
+  snapshot(updated + 2)
+  const data = await call(path)
+  assert.equal(data.ranks[0].points, 10)
+  assert.equal(data.history[0].delta, 20)
+  assert.equal((await call(path + '/pick', { pick: false, updated }, token)).code, 409)
+  assert.equal((await call('live-scores/b')).ranks.length, 0)
+})

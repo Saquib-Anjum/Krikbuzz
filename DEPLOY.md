@@ -79,3 +79,14 @@ df -h /
 ```
 
 For a reviewed update, use `git pull --ff-only origin main`, then `./deploy/up.sh`. Verify both hubs and retry the public load test. The deployment has two app processes but only one host. Machine failure still requires recovery from backup.
+
+## Live scores and Telegram
+
+The score switch links the simulation at `/match` and CricketData at `/live`. Configure these settings privately in `.env.production` and run `./deploy/up.sh` after changing them.
+
+- Set `CRICKET_API_KEY` from [CricketData](https://cricketdata.org/). Both replicas share one poll of the first page of current matches every 900 seconds (96 requests/day). Adjust `CRICKET_POLL_SECONDS` to your quota, minimum 30. The browser checks the server cache every 30 seconds. Failed polls keep the last snapshot marked stale.
+- Set `LIVE_TELEGRAM_ENABLED=1`, `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` to send updates to one chat. Keep `TELEGRAM_ENABLED=0` to exclude simulated wickets. The first poll includes ongoing matches with scores. Subsequent polls send one digest for changed scores and newly finished matches. Both alert types share `TELEGRAM_DAILY_LIMIT` (five attempts per UTC day by default). Missed sends are not retried.
+- Configure the existing AI provider for an optional headline. Scores always come directly from the feed. Without a model or if generation fails, Telegram still gets the scores. Enabling the shared AI provider also enables simulation AI calls.
+- Check `/api/live-scores` for status and last update. No key is exposed to browsers.
+
+See [Telegram setup](docs/TELEGRAM.md) for chat ID discovery, delivery checks and command availability. Follow the [judge walkthrough](README.md#judge-walkthrough) on the deployed origin before sharing the link.

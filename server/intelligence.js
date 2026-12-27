@@ -173,6 +173,35 @@ export function createAI(env = process.env, request = fetch) {
   }
   return {
     enabled,
+    async liveAnswer(question, facts) {
+      const result = await json(
+        'Select the fact answering the cricket question. Use unavailable for unsupported questions, player details or predictions. Output {"id":"score|rate|status|summary|wickets|unavailable"} with a single key value.',
+        { question, facts }
+      )
+      if (typeof result?.id === 'string' && Object.hasOwn(facts, result.id))
+        return { id: result.id, source: 'model' }
+      const id = /rate|crr/i.test(question)
+        ? 'rate'
+        : /wicket/i.test(question)
+          ? 'wickets'
+          : /summary|miss|update/i.test(question)
+            ? 'summary'
+            : /status|winning/i.test(question)
+              ? 'status'
+              : /score|runs/i.test(question)
+                ? 'score'
+                : 'unavailable'
+      return { id, source: 'local' }
+    },
+    async liveCaption(scores) {
+      const result = await json(
+        'Write a short cricket headline about these score updates. Use only supplied facts. No numbers, predictions, URLs or formatting. Return {"headline":"..."}.',
+        scores
+      )
+      return typeof result?.headline === 'string' && /^[\p{L} ,’'!-]{4,120}$/u.test(result.headline)
+        ? result.headline
+        : ''
+    },
     status: () =>
       !enabled
         ? 'local'

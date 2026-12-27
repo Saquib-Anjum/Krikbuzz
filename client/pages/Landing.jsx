@@ -1,31 +1,28 @@
 import { useRef, useState } from 'react'
 import { motion } from 'motion/react'
-import {
-  ArrowUpRight,
-  ArrowRight,
-  ArrowDown,
-  Radio,
-  Plus,
-  Target,
-  Sparkles,
-  MessagesSquare,
-} from 'lucide-react'
+import { ArrowUpRight, ArrowRight, Radio, Plus, Target, Sparkles, MessagesSquare } from 'lucide-react'
 import { BallFlight } from '../features/match/BallFlight.jsx'
+import seam from '../assets/images/seam.webp'
+import drive from '../assets/images/drive.webp'
+import fans from '../assets/images/fans.webp'
 import '../styles/landing.css'
 
 const features = [
   [
     Target,
+    seam,
     'Call the next over',
     'Pick a run range before the first ball. An exact call earns 10 points on the leaderboard.',
   ],
   [
     Sparkles,
+    drive,
     'Ask the match',
     'Try “Who’s the top scorer?” or use your voice to catch up on the last over. Answers draw on recorded deliveries.',
   ],
   [
     MessagesSquare,
+    fans,
     'Find your crowd',
     'Celebrate a six, debate the chase and swap predictions in the moderated fan chat.',
   ],
@@ -80,7 +77,8 @@ export function Landing() {
         <div className="landingNav wrap">
           <Logo />
           <div className="links">
-            <a href="#features">Features</a>
+            <a href="/live">Live scores</a>
+            <a href="#guide">T20 guide</a>
             <a href="#future">What’s next</a>
           </div>
           <a className="enter" href="/match">
@@ -109,8 +107,8 @@ export function Landing() {
               <a className="launch" href="/match">
                 Enter match centre <ArrowRight size={20} />
               </a>
-              <a href="#features">
-                Explore <ArrowDown size={17} />
+              <a href="/live">
+                Live scores <Radio size={17} />
               </a>
             </div>
           </motion.div>
@@ -121,7 +119,7 @@ export function Landing() {
         <div className="kicker">01 &nbsp; / &nbsp; Inside the match centre</div>
         <h2>More than the score.</h2>
         <div className="featureList">
-          {features.map(([Icon, title, copy], i) => (
+          {features.map(([Icon, photo, title, copy], i) => (
             <motion.article
               key={title}
               initial={{ y: 35 }}
@@ -129,17 +127,21 @@ export function Landing() {
               viewport={{ once: true }}
               transition={{ duration: 0.48, delay: i * 0.08 }}
             >
-              <Icon size={34} />
+              <div className="featurePhoto">
+                <img src={photo} alt="" loading="lazy" />
+                <Icon size={24} aria-hidden="true" />
+              </div>
               <h3>{title}</h3>
               <p>{copy}</p>
             </motion.article>
           ))}
         </div>
       </section>
+      <InningsGuide />
       <section id="future" className="future">
         <div className="wrap chapter">
           <div>
-            <div className="kicker">02 &nbsp; / &nbsp; Future ideas</div>
+            <div className="kicker">03 &nbsp; / &nbsp; Future ideas</div>
             <h2>What’s next?</h2>
             <p>Concepts we’re exploring for future matches.</p>
           </div>
@@ -169,5 +171,68 @@ export function Landing() {
         </a>
       </footer>
     </div>
+  )
+}
+
+const phases = [
+  [
+    'Powerplay',
+    '1–6',
+    'Can the openers find the gaps?',
+    'Only two fielders can patrol the boundary outside the circle. Watch how often the openers beat the infield before you predict the next over.',
+    [0, 4, 1, 0, 4, 1],
+  ],
+  [
+    'Middle overs',
+    '7–15',
+    'Who keeps the score moving?',
+    'With more fielders back, singles matter. Count the dot balls and see how often the batters swap ends to break a spinner’s rhythm.',
+    [1, 1, 0, 2, 0, 1],
+  ],
+  [
+    'Death overs',
+    '16–20',
+    'Can they finish the chase?',
+    'Imagine the batting side needs 12 from six balls. A yorker forces a dot, then a six changes the equation. Follow the over below to see how they get home.',
+    [0, 6, 1, 1, 0, 4],
+  ],
+]
+function InningsGuide() {
+  const [phase, select] = useState(0)
+  const [, overs, title, copy, balls] = phases[phase]
+  return (
+    <section id="guide" className="wrap chapter">
+      <div className="kicker">02 &nbsp; / &nbsp; T20 guide</div>
+      <h2>Read the innings.</h2>
+      <div className="phaseButtons">
+        {phases.map(([name], i) => (
+          <button key={name} aria-pressed={phase === i} onClick={() => select(i)}>
+            {name}
+          </button>
+        ))}
+      </div>
+      <div className="phaseBody" aria-live="polite">
+        <div>
+          <div className="kicker">Overs {overs}</div>
+          <h3>{title}</h3>
+          <p>{copy}</p>
+        </div>
+        <div className="sampleOver">
+          <div>
+            Example over <strong>{balls.reduce((a, b) => a + b)} runs</strong>
+          </div>
+          <ol>
+            {balls.map((runs, i) => (
+              <li key={i} className={runs >= 4 ? 'boundary' : ''}>
+                {runs}
+              </li>
+            ))}
+          </ol>
+          <a href="/match">
+            Follow the simulation <ArrowRight size={18} />
+          </a>
+        </div>
+      </div>
+    </section>
   )
 }

@@ -6,7 +6,9 @@ import { AIResponse } from './AIResponse.jsx'
 import { VoiceInput } from './VoiceInput.jsx'
 
 export function Ask({ match }) {
-  const { question, set, result, busy, error, listening, Recognition, send, voice } = useAskMatch()
+  const { question, set, result, busy, error, listening, Recognition, send, voice } = useAskMatch(
+    match.path
+  )
   return (
     <motion.section
       initial={{ y: 18 }}
@@ -25,7 +27,7 @@ export function Ask({ match }) {
         </span>
       </div>
       {!result && <p>Get answers from the live scorecard.</p>}
-      <SuggestedQuestions busy={busy} send={send} />
+      <SuggestedQuestions live={!!match.path} busy={busy} send={send} />
       <AIResponse busy={busy} result={result} />
       {error && (
         <p className="error" role="alert">

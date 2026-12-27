@@ -47,3 +47,15 @@ Use the first line for a single local process and the second for Compose. For th
 - Stop one hub, confirm fans reconnect, then restore it. Recheck the load test.
 - Use a compatible HTTPS phone. Try **Ask → microphone**, then sign in, enable the bell, close the tab and wait for a wicket. Reopen offline after a successful online visit.
 - Record the real public test results and any remaining limitations in this document before submission.
+
+## Telegram and external scores
+
+Run `node --test test/telegram.test.js test/scores.test.js` to isolate these integrations. The two files passed locally on 27 December 2026 using Node 22.24.0. This narrow check uses test doubles. Use Node 24.8+ for the application and full suite. For real alert delivery follow the [Telegram smoke test](docs/TELEGRAM.md#verify-delivery).
+
+## Submission evidence
+
+| Check | Evidence or remaining action |
+| --- | --- |
+| Repository visibility | [GitHub metadata](https://api.github.com/repos/Saquib-Anjum/Krikbuzz) returned `private=false` and `created_at=2026-12-25T18:46:22Z`. Organizer unlock time still needed for comparison. |
+| Secrets | A limited local history check found only `.env.example` among environment, PEM, secret and SQLite filenames and no matches for selected Groq, Telegram, GitHub, AWS and private key patterns. This cannot certify a clean history. Run a full secret scanner on all branches and the submission tree. |
+| Hosted walkthrough | Record the final URL, commit, UTC test time, private-window result, hosted 50-client delivery count, p95, maximum and replay range. Local measurements above apply only to the earlier test environment. |

@@ -1,3 +1,4 @@
+import { ScoreSwitch } from './LiveScores.jsx'
 import { useOnlineStatus } from '../hooks/useOnlineStatus.js'
 import { nav } from '../constants/routes.js'
 import { WifiOff } from 'lucide-react'
@@ -10,6 +11,7 @@ export function MatchCenter({ view, match, status, retry, page, user }) {
   const online = useOnlineStatus()
   return (
     <main className={'container view' + nav.findIndex(([name]) => name === view)}>
+      <ScoreSwitch />
       {!match ? (
         <EmptyState status={status} retry={retry} />
       ) : (

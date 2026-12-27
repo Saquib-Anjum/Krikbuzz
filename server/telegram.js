@@ -1,8 +1,14 @@
 import { z } from 'zod'
 
 const config = z.object({
-  TELEGRAM_BOT_TOKEN: z.string().trim().regex(/^\d+:[\w-]+$/),
-  TELEGRAM_CHAT_ID: z.string().trim().regex(/^-?[1-9]\d*$/),
+  TELEGRAM_BOT_TOKEN: z
+    .string()
+    .trim()
+    .regex(/^\d+:[\w-]+$/),
+  TELEGRAM_CHAT_ID: z
+    .string()
+    .trim()
+    .regex(/^-?[1-9]\d*$/),
   TELEGRAM_DAILY_LIMIT: z.coerce.number().int().positive().default(5),
 })
 
@@ -16,7 +22,7 @@ export function createTelegram(env, store, request = fetch) {
   const settings = result.data
   store.run('CREATE TABLE IF NOT EXISTS telegram_usage(day TEXT PRIMARY KEY, attempts INTEGER NOT NULL)')
   return async (ball) => {
-    if (!ball.wicket) return
+    if (!ball.wicket && !ball.digest) return
     // Reserve before sending so concurrent workers and restarts share the same cap.
     const reservation = store.run(
       `INSERT INTO telegram_usage VALUES(date('now'), 1)
@@ -24,6 +30,9 @@ export function createTelegram(env, store, request = fetch) {
       settings.TELEGRAM_DAILY_LIMIT
     )
     if (!reservation.changes) return
+    const text = ball.digest
+      ? await ball.digest()
+      : `Krikbuzz simulated match — Wicket! ${ball.team} ${ball.score.runs}/${ball.score.wickets}`
     const response = await request(
       `https://api.telegram.org/bot${settings.TELEGRAM_BOT_TOKEN}/sendMessage`,
       {
@@ -32,7 +41,7 @@ export function createTelegram(env, store, request = fetch) {
         signal: AbortSignal.timeout(5000),
         body: new URLSearchParams({
           chat_id: settings.TELEGRAM_CHAT_ID,
-          text: `Krikbuzz simulated match — Wicket! ${ball.team} ${ball.score.runs}/${ball.score.wickets}`,
+          text,
         }),
       }
     )
